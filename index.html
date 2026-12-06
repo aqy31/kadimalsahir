@@ -19,7 +19,7 @@
   <link rel="manifest" href="./manifest.json" />
   <!-- 100% LOCAL OFFLINE ARABIC CALLIGRAPHY & UI FONTS -->
   <link rel="stylesheet" href="./fonts/fonts.css?v=5" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 
   <!-- 100% LOCAL OFFLINE THREE.JS IMPORT MAP -->
   <script type="importmap">
@@ -183,9 +183,6 @@
         </div>
       </div>
 
-      <!-- QUICK ONE-TAP HORIZONTAL LIQUID GLASS SONG STRIP -->
-      <div class="quick-song-strip" id="quickSongStrip" role="listbox" aria-label="اختيار سريع للأغاني"></div>
-
       <!-- ULTRA-SLIM APPLE LIQUID GLASS MEDIA CAPSULE -->
       <footer class="hud-dock liquid-glass">
         <!-- Integrated Thin Scrubber -->
@@ -197,14 +194,14 @@
 
         <!-- Single Compact Control Row -->
         <div class="dock-main-row">
-          <!-- Track Meta (Tap to open full playlist) -->
-          <button class="dock-track-meta dock-meta-btn" id="btnMetaOpenList" type="button" title="عرض قائمة الأغاني">
+          <!-- Track Meta -->
+          <div class="dock-track-meta">
             <div class="dock-disc-dot" id="dockDiscDot"></div>
             <div class="dock-titles">
               <strong id="dockSongTitle">زيديني عشقاً</strong>
               <span id="dockStatus">كاظم الساهر</span>
             </div>
-          </button>
+          </div>
 
           <!-- Crisp SVG Transport Controls -->
           <div class="dock-controls">
@@ -309,7 +306,7 @@
 
   <div id="toast" class="toast liquid-glass" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=8"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {

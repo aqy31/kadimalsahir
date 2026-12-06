@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qaisar-room-3d-v6';
+const CACHE_NAME = 'qaisar-room-3d-v8';
 const SONGS_CACHE = 'qaisar-songs-offline-v1';
 
 const CORE_ASSETS = [

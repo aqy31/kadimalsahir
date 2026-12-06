@@ -465,7 +465,7 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: 'high-performance'
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -578,7 +578,7 @@ sunSpot.position.set(-6.1, 3.35, 0.25);
 sunSpot.target.position.set(0.35, 0.1, 0.35);
 sunSpot.map = createBlindGoboTex();
 sunSpot.castShadow = true;
-const shadowRes = isMobile ? 1024 : 2048;
+const shadowRes = isMobile ? 512 : 2048;
 sunSpot.shadow.mapSize.set(shadowRes, shadowRes);
 sunSpot.shadow.bias = -0.0004;
 sunSpot.shadow.normalBias = 0.02;
@@ -1201,8 +1201,8 @@ function animate() {
   volumetricUniforms.uTime.value = elapsed;
 
   if (!state.storyDone) {
-    camera.position.lerp(storyCamTarget.pos, 0.08);
-    controls.target.lerp(storyCamTarget.target, 0.08);
+    camera.position.lerp(storyCamTarget.pos, 0.22);
+    controls.target.lerp(storyCamTarget.target, 0.22);
     camera.lookAt(controls.target);
   } else if (cameraGoal.active) {
     camera.position.lerp(cameraGoal.pos, 0.06);
@@ -1489,7 +1489,7 @@ function initMediaSessionHandlers() {
   });
 }
 
-// Keep HTML5 <audio> alive and sync UI if iOS/Android pauses or resumes from Lock Screen
+// Keep HTML5 <audio> alive and sync UI if iOS/Android pauses, resumes, or changes track in background/Lock Screen
 el.localAudio.addEventListener('play', () => {
   setPlayingUI(true);
   updateMediaSessionPosition();
@@ -1498,6 +1498,19 @@ el.localAudio.addEventListener('pause', () => {
   if (!el.localAudio.ended) setPlayingUI(false);
 });
 el.localAudio.addEventListener('loadedmetadata', () => updateMediaSessionPosition());
+el.localAudio.addEventListener('ended', () => {
+  // Seamlessly advance to next track even while app is in background / screen is locked!
+  selectTrack(state.currentIndex + 1, true);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && el.localAudio.src) {
+    // Re-sync 3D room state when returning to the app
+    const playingNow = !el.localAudio.paused && !el.localAudio.ended;
+    setPlayingUI(playingNow);
+    updateMediaSessionPosition();
+  }
+});
 
 async function startPlayback(track) {
   el.localAudio.pause();
@@ -1575,8 +1588,6 @@ function pauseCurrent() {
   setPlayingUI(false);
 }
 
-el.localAudio.addEventListener('ended', () => { setPlayingUI(false); selectTrack(state.currentIndex + 1, true); });
-
 // ==========================================================================
 // UI SYNC & INTERACTIONS
 // ==========================================================================
@@ -1636,7 +1647,18 @@ function selectTrack(index, autoPlay = true) {
   const track = TRACKS[state.currentIndex];
   updateTrackMetaUI(track);
 
-  // Realistic: STOP current song immediately while physically swapping the vinyl or cassette!
+  // CRITICAL FOR BACKGROUND / LOCK SCREEN PLAYBACK:
+  // When app is in background (document.hidden), requestAnimationFrame is paused by iOS/Android,
+  // so play the next song IMMEDIATELY without waiting for 3D animations!
+  if (document.hidden) {
+    drawVinylLabel(track);
+    drawCassetteLabel(track);
+    state.pendingPlaybackTrack = null;
+    if (autoPlay) startPlayback(track);
+    return;
+  }
+
+  // In foreground: STOP current song immediately while physically swapping the vinyl or cassette!
   pauseCurrent();
   state.pendingPlaybackTrack = autoPlay ? track : null;
 
@@ -1773,7 +1795,7 @@ function updateStoryJourney() {
     dot.classList.toggle('active', i <= activeIdx);
   });
 
-  if (p >= 0.96) {
+  if (p >= 0.88) {
     finishStoryJourney();
   }
 }
@@ -1804,9 +1826,21 @@ function initOneTimeInstallUI() {
     el.btnInstallApp.classList.add('hidden');
     return;
   }
-  // Show once on iOS Safari, or whenever browser supports PWA install
   if (isIOS || deferredInstallPrompt || isMobile) {
     el.btnInstallApp.classList.remove('hidden');
+    // Auto-show the one-time install guide shortly after entering the room (first visit only!)
+    if (!sessionStorage.getItem('qaisar_install_prompted')) {
+      sessionStorage.setItem('qaisar_install_prompted', '1');
+      setTimeout(() => {
+        if (!isInstallButtonAllowed()) return;
+        if (deferredInstallPrompt) {
+          el.btnInstallApp.click();
+        } else if (isIOS) {
+          el.iosInstallModal?.classList.add('open');
+          el.iosInstallModal?.setAttribute('aria-hidden', 'false');
+        }
+      }, 900);
+    }
   }
 }
 
@@ -2000,6 +2034,22 @@ async function discoverBundledSongs() {
     el.btnCacheAllOffline?.classList.remove('hidden');
     buildPlaylist();
     updateOfflineStatusUI();
+    // Automatically pre-cache all bundled full songs in the background for 100% offline iPhone use!
+    if ('caches' in window && navigator.onLine) {
+      caches.open('qaisar-songs-offline-v1').then(async (cache) => {
+        const urls = Object.values(state.bundledSongUrls);
+        for (const url of urls) {
+          try {
+            const exists = await cache.match(url, { ignoreSearch: true });
+            if (!exists) {
+              const res = await fetch(url);
+              if (res.ok) await cache.put(url, res);
+            }
+          } catch (_) { }
+        }
+        if (el.cacheAllText) el.cacheAllText.textContent = `تم حفظ ${urls.length} أغنية كاملة أوفلاين تلقائياً ✓`;
+      }).catch(() => {});
+    }
   }
 }
 
