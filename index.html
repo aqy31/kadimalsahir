@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a110b" />
+  <meta name="description" content="غرفة تسعينية ثلاثية الأبعاد بأسطوانات وكاسيتات كاظم الساهر — تعمل أوفلاين وفي الخلفية." />
+
+  <!-- iOS / iPhone Standalone Web App Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="غرفة القيصر" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
+
+  <title>غرفة القيصر — كاظم الساهر 3D</title>
+  <link rel="manifest" href="./manifest.json" />
+  <!-- 100% LOCAL OFFLINE ARABIC CALLIGRAPHY & UI FONTS -->
+  <link rel="stylesheet" href="./fonts/fonts.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
+
+  <!-- 100% LOCAL OFFLINE THREE.JS IMPORT MAP -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
+        "three/addons/environments/RoomEnvironment.js": "./vendor/RoomEnvironment.js"
+      }
+    }
+  </script>
+</head>
+<body class="theme-sunlit story-active">
+  <!-- FULLSCREEN PHOTOREALISTIC 3D 1990s ROOM -->
+  <canvas id="webglCanvas"></canvas>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+
+  <!-- Hidden Audio Engines (Primary HTML5 Audio for Full Offline Songs & Background Lockscreen + YouTube Online Fallback) -->
+  <div class="yt-hidden-host" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+  <audio id="localAudio" preload="auto" playsinline webkit-playsinline x-webkit-airplay="allow"></audio>
+
+  <!-- ======================================================================
+       CINEMATIC SCROLL-TO-ENTER JOURNEY (NO INITIAL BUTTON!)
+       ====================================================================== -->
+  <div class="story-scroller" id="storyScroller" aria-label="رحلة الدخول إلى غرفة القيصر">
+    <div class="story-track">
+      <div class="story-sticky">
+        <div class="story-atmosphere" id="storyAtmosphere"></div>
+
+        <!-- Stage 1 -->
+        <section class="story-stage active" data-stage="0">
+          <span class="story-kicker liquid-glass">✦ هدية من ذكريات التسعينات ✦</span>
+          <h1 class="story-title" id="introRecipient">إلى شخصٍ عزيز جداً</h1>
+          <p class="story-subtitle">
+            مرّر للأسفل ببطء لتدخل إلى غرفةٍ تسعينية دافئة.. بصوت القيصر كاظم الساهر.
+          </p>
+          <div class="scroll-cue" aria-hidden="true">
+            <span class="scroll-cue-text">اسحب للأسفل للدخول</span>
+            <div class="scroll-mouse">
+              <span class="scroll-dot"></span>
+            </div>
+            <div class="scroll-chevrons">
+              <span></span><span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stage 2 -->
+        <section class="story-stage" data-stage="1">
+          <span class="story-kicker liquid-glass">✦ شعاع الشمس ودفء الخشب ✦</span>
+          <h2 class="story-title">صوت بغداد في أسطوانة</h2>
+          <p class="story-subtitle">
+            غرفة هادئة تغمرها شمس العصرية.. وأسطوانات فينيل تدور على إيقاع قصائد نزار قباني.
+          </p>
+        </section>
+
+        <!-- Stage 3 -->
+        <section class="story-stage" data-stage="2">
+          <span class="story-kicker liquid-glass">✦ كاسيت التسعينات وشاي العصرية ✦</span>
+          <h2 class="story-title">ذكريات لا يطويها الزمن</h2>
+          <p class="story-subtitle">
+            مسجّل كاسيت حقيقي، استكان شاي دافئ، وأغانٍ كاملة ترافقك أوفلاين وفي خلفية هاتفك.
+          </p>
+        </section>
+
+        <!-- Stage 4 -->
+        <section class="story-stage" data-stage="3">
+          <span class="story-kicker liquid-glass">✦ أهلاً بك في غرفة القيصر ✦</span>
+          <h2 class="story-title">أنت الآن داخل الغرفة</h2>
+          <p class="story-subtitle">
+            استكشف الغرفة بحرية.. اضغط على الأسطوانة أو المسجّل لتبدأ الموسيقى.
+          </p>
+        </section>
+
+        <!-- Vertical Golden Progress Rail -->
+        <div class="story-progress-rail" aria-hidden="true">
+          <div class="story-progress-fill" id="storyProgressFill"></div>
+          <span class="story-dot active" data-dot="0"></span>
+          <span class="story-dot" data-dot="1"></span>
+          <span class="story-dot" data-dot="2"></span>
+          <span class="story-dot" data-dot="3"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ULTRA-SLIM APPLE LIQUID GLASS HUD (80%+ OF 3D ROOM UNOBSTRUCTED!)
+       ====================================================================== -->
+  <div class="hud-layer" id="hudLayer">
+    <!-- Top Slim Floating Liquid Glass Bar -->
+    <header class="hud-top hud-top-centered">
+      <div class="hud-top-row">
+        <div class="glass-segmented liquid-glass" role="group" aria-label="زاوية الكاميرا والمشغل">
+          <button class="seg-btn active" data-focus="room" id="btnFocusRoom">الغرفة</button>
+          <button class="seg-btn" data-focus="vinyl" id="btnFocusVinyl">الأسطوانة</button>
+          <button class="seg-btn" data-focus="cassette" id="btnFocusCassette">المسجّل</button>
+        </div>
+
+        <!-- ONE-TIME INSTALL APP BUTTON -->
+        <button class="install-app-pill liquid-glass hidden" id="btnInstallApp" type="button">
+          <span class="install-pulse"></span>
+          <span>تثبيت التطبيق</span>
+        </button>
+      </div>
+
+      <!-- Ethereal Top-Center Floating Calligraphy Quote Ribbon -->
+      <aside class="poetry-whisper liquid-glass" id="poetryCard">
+        <div class="poetry-whisper-main" id="poetryBodyWrap">
+          <blockquote class="poetry-verse" id="poetryQuote">
+            «زيديني عشقاً زيديني.. يا أحلى نوبات جنوني، يا سفر الخنجر في أنسجتي.. يا غلغلة السكينِ»
+          </blockquote>
+          <div class="poetry-subrow">
+            <span class="poetry-credit" id="poetryMeta">نزار قباني — مدرسة الحب (1997)</span>
+            <span class="poetry-mood" id="trackMoodTag">غزل نزاري</span>
+          </div>
+        </div>
+        <div class="poetry-actions">
+          <button id="btnRandomQuote" class="whisper-icon-btn" title="اقتباس آخر" aria-label="اقتباس آخر">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button id="btnCopyQuote" class="whisper-icon-btn" title="نسخ البيت" aria-label="نسخ البيت">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button id="btnTogglePoetry" class="whisper-icon-btn" title="إخفاء أو إظهار الاقتباس" aria-label="طي الاقتباس">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+        </div>
+      </aside>
+    </header>
+
+    <div class="orbit-hint liquid-glass" id="orbitHint">
+      اسحب لتدوير الغرفة 360° • اضغط على الأسطوانة أو المسجّل
+    </div>
+
+    <!-- Bottom Floating Area: Mini FX Popover + Slim iPhone Liquid Glass Dock -->
+    <div class="dock-anchor">
+      <!-- Compact Liquid Glass Ambient & Deck Popover (Toggled from Dock) -->
+      <div class="fx-popover liquid-glass" id="fxPopover" aria-hidden="true">
+        <div class="fx-popover-row">
+          <button class="fx-pill" id="btnShuffle" type="button" title="اختيار عشوائي">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>عشوائي</span>
+          </button>
+          <button class="fx-pill" id="btnEjectDoor" type="button" title="فتح / إغلاق باب المسجّل">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 5 5 15 19 15 12 5"/><line x1="5" y1="19" x2="19" y2="19"/></svg>
+            <span>باب المسجّل</span>
+          </button>
+          <button class="fx-pill" id="rainToggle" type="button" title="صوت المطر">
+            <span>🌧️ مطر</span>
+          </button>
+          <button class="fx-pill active" id="hissToggle" type="button" title="دفء التسعينات">
+            <span>📼 دفء</span>
+          </button>
+        </div>
+        <div class="fx-vol-row">
+          <span id="volIcon">🔊</span>
+          <input type="range" id="volumeSlider" class="liquid-range" min="0" max="100" value="85" aria-label="مستوى الصوت" />
+        </div>
+      </div>
+
+      <!-- QUICK ONE-TAP HORIZONTAL LIQUID GLASS SONG STRIP -->
+      <div class="quick-song-strip" id="quickSongStrip" role="listbox" aria-label="اختيار سريع للأغاني"></div>
+
+      <!-- ULTRA-SLIM APPLE LIQUID GLASS MEDIA CAPSULE -->
+      <footer class="hud-dock liquid-glass">
+        <!-- Integrated Thin Scrubber -->
+        <div class="dock-progress">
+          <span class="time-code" id="timeCur">00:00</span>
+          <input type="range" id="seekSlider" class="seek-slider" min="0" max="100" value="0" step="0.1" aria-label="تقديم وتأخير" />
+          <span class="time-code" id="timeDur">00:00</span>
+        </div>
+
+        <!-- Single Compact Control Row -->
+        <div class="dock-main-row">
+          <!-- Track Meta (Tap to open full playlist) -->
+          <button class="dock-track-meta dock-meta-btn" id="btnMetaOpenList" type="button" title="عرض قائمة الأغاني">
+            <div class="dock-disc-dot" id="dockDiscDot"></div>
+            <div class="dock-titles">
+              <strong id="dockSongTitle">زيديني عشقاً</strong>
+              <span id="dockStatus">كاظم الساهر</span>
+            </div>
+          </button>
+
+          <!-- Crisp SVG Transport Controls -->
+          <div class="dock-controls">
+            <button class="dock-btn" id="btnPrev" type="button" title="السابق" aria-label="السابق">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="dock-btn dock-play" id="btnPlayPause" type="button" title="تشغيل / إيقاف" aria-label="تشغيل أو إيقاف">
+              <span id="playIcon" class="play-svg-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+              </span>
+            </button>
+            <button class="dock-btn" id="btnNext" type="button" title="التالي" aria-label="التالي">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+            </button>
+          </div>
+
+          <!-- Compact Glass Utility Buttons -->
+          <div class="dock-right">
+            <button class="dock-icon-pill" id="btnToggleFx" type="button" title="المؤثرات والصوت" aria-label="المؤثرات والصوت">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            </button>
+            <button class="dock-icon-pill gold-accent" id="btnTogglePlaylist" type="button" title="أغاني القيصر" aria-label="أغاني القيصر">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Slide-out Liquid Glass Playlist Drawer -->
+  <aside class="playlist-drawer liquid-glass" id="playlistDrawer">
+    <div class="drawer-header">
+      <div>
+        <h3>أغاني القيصر الكاملة</h3>
+        <p>اضغط على أي أغنية لتدور على الأسطوانة أو الكاسيت</p>
+      </div>
+      <button class="close-drawer-btn" id="btnClosePlaylist" aria-label="إغلاق">✕</button>
+    </div>
+
+    <div class="offline-status-bar" id="offlineStatusBar">
+      <span class="status-dot"></span>
+      <span id="offlineStatusText">جاري فحص الأغاني الكاملة الأوفلاين...</span>
+    </div>
+
+    <div class="drawer-list" id="cassetteShelf"></div>
+
+    <div class="drawer-footer">
+      <button id="btnCacheAllOffline" class="mode-switch-btn cache-all-btn hidden" type="button">
+        <span>⬇️</span>
+        <span id="cacheAllText">حفظ كل الأغاني الكاملة للأوفلاين على هاتفك</span>
+      </button>
+      <input type="file" id="localAudioInput" accept="audio/*" multiple hidden />
+      <button id="btnLoadOfflineMp3" class="mode-switch-btn offline-btn" type="button">
+        <span>📂</span> أضف ملفات MP3 كاملة من جهازك (تُحفظ أوفلاين للأبد)
+      </button>
+      <button id="btnModeSwitch" class="mode-switch-btn" type="button">
+        <span>🔄</span>
+        <span id="modeSwitchText">وضع الصوت: أغاني كاملة (أوفلاين أولاً ثم يوتيوب كامل)</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- iPhone / iOS Native-Style Liquid Glass Install Sheet -->
+  <div class="modal-backdrop" id="iosInstallModal" aria-hidden="true">
+    <div class="glass-modal liquid-glass ios-install-sheet">
+      <button class="modal-close" id="btnCloseIosModal" aria-label="إغلاق">✕</button>
+      <img src="./icons/icon-180.png" alt="أيقونة غرفة القيصر" class="ios-app-preview-icon" />
+      <div class="modal-ornament">✦ تثبيت على واجهة الآيفون ✦</div>
+      <h3 class="modal-heading">تطبيق غرفة القيصر</h3>
+      <p class="modal-sub">
+        ثبّت التطبيق مرة واحدة ليظهر على شاشة هاتفك ويعمل أوفلاين بدون إنترنت ويشغّل الأغاني الكاملة في الخلفية:
+      </p>
+
+      <ol class="ios-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div class="step-text">
+            اضغط على زر <strong>المشاركة</strong> في أسفل متصفح Safari
+            <span class="ios-share-badge" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                <polyline points="16 6 12 2 8 6"/>
+                <line x1="12" y1="2" x2="12" y2="15"/>
+              </svg>
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div class="step-text">
+            انزل للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong> (Add to Home Screen <strong>＋</strong>) ثم اضغط <strong>إضافة</strong>.
+          </div>
+        </li>
+      </ol>
+
+      <div class="modal-actions">
+        <button class="action-btn primary" id="btnConfirmIosInstalled" type="button">تم التثبيت ✓ (لا تظهر مجدداً)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast liquid-glass" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js?v=6"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
